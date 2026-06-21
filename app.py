@@ -103,6 +103,10 @@ with st.sidebar:
 
     st.markdown("---")
     st.caption(f"Gösterilen: **{len(flt)}** / {len(df_all)} işlem")
+    if db.using_persistent_db():
+        st.caption("🟢 Kalıcı veritabanı bağlı — verilerin güvende.")
+    else:
+        st.caption("🟡 Yerel veritabanı (CSV yedek almayı unutma).")
 
 
 # ── Boş durum ───────────────────────────────────────────────────────────────
