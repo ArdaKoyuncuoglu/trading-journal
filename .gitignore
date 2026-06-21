@@ -1,0 +1,15 @@
+# Veritabanı (kişisel veriler yayınlanmasın, sunucuda boş başlasın)
+journal.db
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Yerel yedekler
+*.csv
