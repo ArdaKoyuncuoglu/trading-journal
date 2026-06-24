@@ -118,7 +118,11 @@ def group_pnl(df: pd.DataFrame, by: str) -> pd.DataFrame:
     g = d.groupby(by).agg(
         pnl=("pnl_usd", "sum"),
         trades=("pnl_usd", "size"),
-        wins=("outcome", lambda s: (s == "win").sum()),
+        wins=("outcome", lambda s: int((s == "win").sum())),
     ).reset_index()
-    g["win_rate"] = g["wins"] / g["trades"] * 100
+    # Tipleri NumPy float'a sabitle (pandas 3.x PyArrow çakışmasını önler)
+    g["pnl"] = pd.to_numeric(g["pnl"], errors="coerce").astype(float)
+    g["trades"] = pd.to_numeric(g["trades"], errors="coerce").astype(float)
+    g["wins"] = pd.to_numeric(g["wins"], errors="coerce").astype(float)
+    g["win_rate"] = (g["wins"] / g["trades"].replace(0, float("nan")) * 100).fillna(0.0)
     return g.sort_values("pnl")

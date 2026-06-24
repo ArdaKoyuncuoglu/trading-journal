@@ -145,6 +145,13 @@ def load_trades() -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(columns=COLUMNS)
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    # pandas 3.x (PyArrow tabanlı) uyumu: kolonları saf NumPy tiplerine sabitle
+    for c in ("pnl_usd", "size", "r_multiple", "confidence"):
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    for c in ("symbol", "direction", "session", "setup_tag", "notes"):
+        if c in df.columns:
+            df[c] = df[c].astype(object)
     return df.sort_values("date").reset_index(drop=True)
 
 
