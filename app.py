@@ -351,23 +351,47 @@ def render_table(df):
         else:
             st.caption('Düzenlenecek işlem yok.')
 
-    render_screenshot_viewer(d)
+    render_trade_detail(d)
 
 
-def render_screenshot_viewer(d):
-    st.markdown('<div class="section-title">🖼️ Grafik Görselleri</div>', unsafe_allow_html=True)
-    with_shots = d[d['has_screenshot'] == True] if 'has_screenshot' in d.columns else d.iloc[0:0]
-    if with_shots.empty:
-        st.caption('Henüz görsel eklenmiş bir işlem yok. Yukarıdaki formdan ekleyebilirsin.')
+def render_trade_detail(d):
+    st.markdown('<div class="section-title">🔍 İşlem Detayı</div>', unsafe_allow_html=True)
+    if d.empty:
+        st.caption('Henüz işlem yok.')
         return
-    options = {f"#{r['id']} · {r['date'].strftime('%d.%m.%Y')} · {r['symbol']} · {fmt_money(r['pnl_usd'])}": r['id'] for _, r in with_shots.iterrows()}
-    choice = st.selectbox('Görselini görmek istediğin işlem', list(options.keys()), key='shot_pick')
+
+    options = {f"#{r['id']} · {r['date'].strftime('%d.%m.%Y')} · {r['symbol']} · {fmt_money(r['pnl_usd'])}": r['id'] for _, r in d.iterrows()}
+    choice = st.selectbox('İncelemek istediğin işlem', list(options.keys()), key='detail_pick')
     trade_id = options[choice]
-    data = db.get_screenshot(trade_id)
-    if data:
-        st.image(data, use_container_width=True)
+    row = d[d['id'] == trade_id].iloc[0]
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.markdown(metric_card('TARİH', row['date'].strftime('%d.%m.%Y %H:%M')), unsafe_allow_html=True)
+    c2.markdown(metric_card('SEMBOL / YÖN', f"{row['symbol']} · {row['direction'].upper()}"), unsafe_allow_html=True)
+    c3.markdown(metric_card('NET P&L', fmt_money(row['pnl_usd']), cls=color_class(row['pnl_usd'])), unsafe_allow_html=True)
+    r_val = row.get('r_multiple')
+    c4.markdown(metric_card('R-MULTIPLE', f"{r_val:.2f}R" if pd.notna(r_val) else '—'), unsafe_allow_html=True)
+
+    st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
+
+    st.markdown('##### 📝 Notlar')
+    notes = row.get('notes')
+    if notes and str(notes).strip():
+        st.markdown(f'''<div class="metric-card" style="white-space:pre-wrap;line-height:1.5;">{notes}</div>''', unsafe_allow_html=True)
     else:
-        st.caption('Görsel bulunamadı.')
+        st.caption('Bu işlem için not girilmemiş.')
+
+    st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
+
+    st.markdown('##### 🖼️ Grafik Görseli')
+    if row.get('has_screenshot'):
+        data = db.get_screenshot(trade_id)
+        if data:
+            st.image(data, use_container_width=True)
+        else:
+            st.caption('Görsel bulunamadı.')
+    else:
+        st.caption('Bu işlem için görsel eklenmemiş. Yukarıdaki "✏️ İşlem düzenle" bölümünden ekleyebilirsin.')
 
 
 def render_management(df_filtered, df_all):
