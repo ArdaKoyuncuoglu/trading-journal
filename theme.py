@@ -4,43 +4,41 @@ theme.py — Tüm görsel sabitler tek yerde.
 Renkler, fontlar, kart stilleri ve Plotly template'i burada toplanır.
 Uygulamanın hiçbir yerinde "elle" renk kodu yazılmaz; her şey buradan gelir.
 """
+from __future__ import annotations
 
-# ─────────────────────────────────────────────────────────────────────────────
-# RENK PALETİ
-# ─────────────────────────────────────────────────────────────────────────────
 COLORS = {
-    "bg":          "#0B0E14",   # derin lacivert-siyah arka plan
-    "bg_soft":     "#0E121A",   # hafif farklı zemin (sidebar vb.)
-    "surface":     "#151A23",   # kart yüzeyi
-    "surface_2":   "#1B2230",   # ikincil yüzey / hover
-    "border":      "#222936",   # ince kenarlık
-    "profit":      "#3DDC97",   # kâr — buz yeşili/teal
-    "profit_soft": "#1E3A30",   # kâr için soluk dolgu
-    "loss":        "#FF5C7C",   # zarar — pembe-kırmızı
-    "loss_soft":   "#3A1F28",   # zarar için soluk dolgu
-    "accent":      "#3DDC97",   # ana vurgu (kârla aynı teal)
-    "text":        "#E6E9EF",   # nötr metin
-    "text_muted":  "#8B93A7",   # soluk metin
-    "text_dim":    "#5A6175",   # çok soluk (eksen/ızgara)
-    "neutral":     "#8B93A7",   # breakeven
+    'bg': '#0B0E14',
+    'bg_soft': '#0E121A',
+    'surface': '#151A23',
+    'surface_2': '#1B2230',
+    'border': '#222936',
+    'profit': '#3DDC97',
+    'profit_soft': '#1E3A30',
+    'loss': '#FF5C7C',
+    'loss_soft': '#3A1F28',
+    'accent': '#3DDC97',
+    'text': '#E6E9EF',
+    'text_muted': '#8B93A7',
+    'text_dim': '#5A6175',
+    'neutral': '#8B93A7',
 }
 
-# Grafik paletleri (kategorik seriler için)
-CHART_PALETTE = ["#3DDC97", "#5AB3FF", "#C792EA", "#FFB454", "#FF5C7C", "#73DACA", "#82AAFF"]
+CHART_PALETTE = [
+    '#3DDC97',
+    '#5AB3FF',
+    '#C792EA',
+    '#FFB454',
+    '#FF5C7C',
+    '#73DACA',
+    '#82AAFF',
+]
 
-# ─────────────────────────────────────────────────────────────────────────────
-# TİPOGRAFİ
-# ─────────────────────────────────────────────────────────────────────────────
 FONT_SANS = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'SF Mono', Menlo, monospace"
+RADIUS = '14px'
 
-RADIUS = "14px"
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# GLOBAL CSS — Streamlit'in varsayılan görünümünü tamamen ezer
-# ─────────────────────────────────────────────────────────────────────────────
-def inject_css() -> str:
+def inject_css():
     c = COLORS
     return f"""
 <style>
@@ -205,35 +203,22 @@ hr {{ border-color: {c['border']}; }}
 """
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# PLOTLY TEMPLATE — tüm grafikler koyu temayla tutarlı
-# ─────────────────────────────────────────────────────────────────────────────
-def plotly_layout(height: int = 340, **kwargs) -> dict:
+def plotly_layout(height=None, **kwargs):
     c = COLORS
     base = dict(
         height=height,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family=FONT_SANS, color=c["text_muted"], size=12),
+        paper_bgcolor='rgba(0,0,0,0)',
+        plot_bgcolor='rgba(0,0,0,0)',
+        font=dict(family=FONT_SANS, color=c['text_muted'], size=12),
         margin=dict(l=10, r=10, t=30, b=10),
-        hoverlabel=dict(
-            bgcolor=c["surface_2"], bordercolor=c["border"],
-            font=dict(family=FONT_MONO, color=c["text"], size=12),
-        ),
-        xaxis=dict(
-            gridcolor=c["border"], zerolinecolor=c["border"],
-            linecolor=c["border"], tickfont=dict(family=FONT_MONO, size=11),
-            showgrid=False,
-        ),
-        yaxis=dict(
-            gridcolor=c["border"], zerolinecolor=c["border"],
-            linecolor=c["border"], tickfont=dict(family=FONT_MONO, size=11),
-            gridwidth=1,
-        ),
-        legend=dict(
-            bgcolor="rgba(0,0,0,0)", font=dict(color=c["text_muted"], size=11),
-            orientation="h", yanchor="bottom", y=1.02, x=0,
-        ),
+        hoverlabel=dict(bgcolor=c['surface_2'], bordercolor=c['border'],
+                         font=dict(family=FONT_MONO, color=c['text'], size=12)),
+        xaxis=dict(gridcolor=c['border'], zerolinecolor=c['border'], linecolor=c['border'],
+                   tickfont=dict(family=FONT_MONO, size=11), showgrid=False),
+        yaxis=dict(gridcolor=c['border'], zerolinecolor=c['border'], linecolor=c['border'],
+                   tickfont=dict(family=FONT_MONO, size=11), gridwidth=1),
+        legend=dict(bgcolor='rgba(0,0,0,0)', font=dict(color=c['text_muted'], size=11),
+                    orientation='h', yanchor='bottom', y=1.02, x=0),
         colorway=CHART_PALETTE,
     )
     base.update(kwargs)
